@@ -1,4 +1,13 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Разделы приложения */
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;position:sticky;top:0;z-index:4;padding:8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabbar button{padding:10px 4px;font-size:12px;border-radius:11px}
+.tabbar button[aria-selected=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tabview{display:grid;gap:14px;min-width:0}
+.tabview[hidden]{display:none!important}
+.tabintro{font-size:12px;color:var(--mute);margin:0 2px}
+</style>
 </head><body>
 <title>Frozen Bank</title>
 <meta name="claude:search" content="Игровой банк-симулятор с ненастоящими деньгами. Можно переводить, пополнять, платить, копить в ледяном сейфе и замораживать карту. Тёмно-синий ледяной стиль, на русском языке.">
@@ -55,6 +64,15 @@ li b{white-space:nowrap;font-variant-numeric:tabular-nums}.plus{color:var(--plus
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:8px 12px;border-radius:20px;font-size:14px;overflow-wrap:anywhere}
 li span{min-width:0;overflow-wrap:anywhere}li small{display:block}
 input[type=search]{width:100%;margin-bottom:8px}
+
+
+/* Разделы приложения */
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;position:sticky;top:0;z-index:4;padding:8px;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabbar button{padding:10px 4px;font-size:12px;border-radius:11px}
+.tabbar button[aria-selected=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.tabview{display:grid;gap:14px;min-width:0}
+.tabview[hidden]{display:none!important}
+.tabintro{font-size:12px;color:var(--mute);margin:0 2px}
 </style>
 <main>
   <header class="row"><h1>❄ Frozen Bank</h1></header>
@@ -65,7 +83,7 @@ input[type=search]{width:100%;margin-bottom:8px}
   <small style="text-align:center">Нажмите на выбранную карту, чтобы перевернуть</small>
 
   <div class="grid">
-    <button data-op="send">Перевести</button><button data-op="topup">Пополнить</button>
+    <button data-op="send">Перевести</button>
     <button data-op="pay">Оплатить</button><button data-op="swap">Обменять</button><button id="freeze" style="grid-column:1/-1"></button>
   </div>
 
@@ -88,7 +106,6 @@ input[type=search]{width:100%;margin-bottom:8px}
       <label>Имя на карте<input id="holder" maxlength="24" autocomplete="off"></label>
       <label>Цифры спереди (12 после 0000)<input id="digits" inputmode="numeric" autocomplete="off"><small id="count"></small></label>
       <label>Три цифры на обороте<input id="cvv" inputmode="numeric" maxlength="3" autocomplete="off"></label>
-      <label>Баланс карты<input id="newbal" type="number" inputmode="decimal" min="0" step="0.01"></label>
       <small>Только выдуманные цифры. Не вводите данные настоящей карты.</small>
       <button class="main">Сохранить</button>
     </form>
@@ -131,6 +148,30 @@ input[type=search]{width:100%;margin-bottom:8px}
     <small>Игровая механика симулятора. Это не настоящий кредит и не реальные деньги.</small>
   </section>
 
+
+  <section class="panel" id="creditCardPanel">
+    <h2>💳 Кредитная карта Frozen</h2>
+    <div class="panel" style="background:linear-gradient(135deg,#164b78,#071a35);color:#fff;margin:10px 0 12px">
+      <div class="row"><b>FROZEN CREDIT</b><span>❄</span></div>
+      <div style="font-size:23px;letter-spacing:3px;margin:22px 0 12px">•••• &nbsp;•••• &nbsp;•••• &nbsp; 2048</div>
+      <div class="row"><span id="ccHolder">ВЛАДЕЛЕЦ КАРТЫ</span><b>VISA</b></div>
+    </div>
+    <div class="row"><span class="mute">Кредитный лимит</span><b id="ccLimit">20 000,00 ₽</b></div>
+    <div class="row"><span class="mute">Потрачено</span><b id="ccUsed">0,00 ₽</b></div>
+    <div class="row"><span class="mute">Доступно</span><b id="ccAvailable">20 000,00 ₽</b></div>
+    <div class="bar"><span id="ccBar" style="width:0%"></span></div>
+    <form id="ccSpendForm">
+      <label>Покупка по кредитке<input id="ccSpendAmount" type="number" min="0.01" max="20000" step="0.01" inputmode="decimal" placeholder="Например, 500" required></label>
+      <label>За что<input id="ccSpendName" maxlength="35" placeholder="Покупка" required></label>
+      <button class="main" type="submit">Оплатить кредиткой</button>
+    </form>
+    <form id="ccPayForm" style="margin-top:12px">
+      <label>Погасить задолженность<input id="ccPayAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Сумма платежа" required></label>
+      <button type="submit">Погасить с основной карты</button>
+      <button type="button" id="ccPayAll">Погасить всю задолженность</button>
+    </form>
+    <small>Кредитка работает только внутри Frozen Bank. Лимит и долг — игровые значения, без реальных платежей и банковских услуг. Проценты не начисляются.</small>
+  </section>
 
   <section class="panel" id="workPanel">
     <h2>Работа и доход</h2>
@@ -188,6 +229,29 @@ input[type=search]{width:100%;margin-bottom:8px}
     <small id="creditScoreInfo">Погашай кредиты вовремя, чтобы улучшать рейтинг.</small>
   </section>
 
+
+  <section class="panel" id="arcadePanel">
+    <h2>🕹️ Игровой зал</h2>
+    <small>Мини-игры без денежных ставок, проигрышей и денежных призов. Результаты — только для личного рекорда.</small>
+    <div class="grid" style="margin-top:12px">
+      <button type="button" id="memoryGame">Тренировка памяти</button>
+      <button type="button" id="quickMath">Быстрый счёт</button>
+    </div>
+    <div id="arcadeResult" class="mute" style="margin-top:10px" aria-live="polite">Выбери мини-игру.</div>
+  </section>
+
+  <section class="panel" id="auctionPanel">
+    <h2>🔨 Аукцион</h2>
+    <small>Покупай виртуальные предметы за деньги симулятора. Торги локальные, без реальных платежей.</small>
+    <div id="auctionItems" style="display:grid;gap:10px;margin-top:12px"></div>
+  </section>
+
+  <section class="panel" id="cryptoPanel">
+    <h2>📈 Крипто-биржа</h2>
+    <small>Учебная симуляция: цены условные, монеты существуют только внутри этой игры.</small>
+    <div id="cryptoItems" style="display:grid;gap:10px;margin-top:12px"></div><button type="button" id="refreshMarket" style="width:100%;margin-top:8px">Обновить игровые курсы</button><small id="marketNote">Курсы меняются только по нажатию кнопки. Это учебная игровая симуляция.</small>
+    <div class="row" style="margin-top:10px"><span class="mute">Стоимость портфеля</span><b id="cryptoWorth">0,00 ₽</b></div>
+  </section>
   <section class="panel" id="netWorthPanel">
     <h2>Финансовая сводка</h2>
     <div class="row"><span class="mute">Деньги на картах</span><b id="netCards"></b></div>
@@ -218,14 +282,20 @@ if(!s.job)s.job={name:'Курьер',salary:250000,lastPaid:0};
 if(!s.deposit)s.deposit={active:false,amount:0,payout:0,currency:'rub',maturity:0,rate:0};
 if(!s.billsPaid)s.billsPaid=0;
 if(!s.creditScore)s.creditScore=650;
+if(!s.creditCard)s.creditCard={limit:2000000,used:0};
 if(!s.loanHistory)s.loanHistory=[];
+if(!s.crypto)s.crypto={BTC:0,ETH:0,SNOW:0};
+if(!s.auctionOwned)s.auctionOwned=[];
+if(!s.marketPrices)s.marketPrices={BTC:1250000,ETH:85000,SNOW:1250};
+if(!s.marketHistory)s.marketHistory={BTC:[],ETH:[],SNOW:[]};
+if(!s.arcadeBest)s.arcadeBest={memory:0,math:0};
+
 
 const fmt=(n,c=s.cur)=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+CUR[c].sign;
 const other=()=>s.cur==='rub'?'eur':'rub';
 const conv=n=>s.cur==='rub'?Math.floor(n/RATE):n*RATE;
 const OPS={
  send:{title:'Перевод',go:'Перевести',list:['Снеговик Боря','Пингвин Петя','Мама'],label:x=>'Перевод: '+x,sign:-1},
- topup:{title:'Пополнение',go:'Пополнить',list:['Зарплата на льдине','Подарок на Новый год','Найдено в сугробе'],label:x=>x,sign:1},
  pay:{title:'Оплата услуг',go:'Оплатить',list:['Мороженое','Отопление иглу','Связь «Снегофон»','Мандарины'],label:x=>x,sign:-1},
  swap:{title:'Обмен валюты',go:'Обменять',sign:-1},
  put:{title:'Положить в сейф',go:'Положить',label:()=>'В ледяной сейф',sign:-1},
@@ -254,7 +324,7 @@ for(const d in DESIGNS){
 }
 function count(){const i=$('digits');i.value=i.value.replace(/\D/g,'').slice(0,12);$('count').textContent='Введено '+i.value.length+' из 12'}
 $('digits').oninput=count;
-function fill(){const w=s[s.cur];$('digits').value=w.digits;$('holder').value=w.holder||'';$('cvv').value=w.cvv;$('newbal').value=(w.bal/100).toFixed(2);count()}
+function fill(){const w=s[s.cur];$('digits').value=w.digits;$('holder').value=w.holder||'';$('cvv').value=w.cvv;count()}
 function render(){
  for(const c in CUR){
   const w=s[c],k=cards[c];
@@ -275,6 +345,8 @@ function render(){
 }
 function extras(w){
  $('cash').textContent=fmt(w.cash||0);
+ const cc=s.creditCard||(s.creditCard={limit:2000000,used:0});
+ $('ccLimit').textContent=fmt(cc.limit,'rub');$('ccUsed').textContent=fmt(cc.used,'rub');$('ccAvailable').textContent=fmt(Math.max(0,cc.limit-cc.used),'rub');$('ccBar').style.width=Math.min(100,cc.used/cc.limit*100)+'%';$('ccSpendAmount').max=(Math.max(0,cc.limit-cc.used)/100).toFixed(2);$('ccSpendForm').querySelector('button').disabled=cc.used>=cc.limit; $('ccHolder').textContent=(s.rub.holder||'ВЛАДЕЛЕЦ КАРТЫ').toUpperCase();$('ccPayAmount').max=(cc.used/100).toFixed(2);$('ccPayForm').querySelector('button[type=submit]').disabled=cc.used<=0;$('ccPayAll').disabled=cc.used<=0;
  const cr=s.credit,active=!!(cr&&cr.active&&cr.remaining>0);
  $('creditStatus').textContent=active?'Активен':'Нет активного кредита';
  $('creditRemaining').textContent=fmt(active?cr.remaining:0,active?cr.currency:s.cur);
@@ -318,7 +390,93 @@ function extras(w){
  $('netDeposits').textContent=depOn?fmt(dep.amount,dep.currency):'0,00';
  $('netDebt').textContent=s.credit&&s.credit.active?fmt(s.credit.remaining,s.credit.currency):'Нет';
  $('netWorth').textContent=fmt(rubNet,'rub')+' · '+fmt(eurNet,'eur');
+ renderMarkets();
 }
+
+const auctionCatalog=[
+ {id:'ice-crown',name:'Ледяная корона',price:180000,desc:'Редкий декоративный аксессуар'},
+ {id:'snowboard',name:'Снежный скейт',price:95000,desc:'Коллекционный транспорт'},
+ {id:'crystal',name:'Сапфировый кристалл',price:320000,desc:'Предмет для коллекции'}
+];
+const cryptoCatalog=[
+ {id:'BTC',name:'FrostCoin',base:1250000},
+ {id:'ETH',name:'IceEther',base:85000},
+ {id:'SNOW',name:'SnowToken',base:1250}
+];
+function renderMarkets(){
+ const a=$('auctionItems');a.replaceChildren();
+ auctionCatalog.forEach(item=>{
+  const owned=(s.auctionOwned||[]).includes(item.id),box=el('div','panel'),r=el('div','row');
+  r.append(el('b','',item.name),el('b','',fmt(item.price,'rub')));
+  box.append(r,el('small','',item.desc));
+  const b=el('button','main',owned?'Уже куплено':'Купить у торговца · '+fmt(item.price,'rub'));b.type='button';b.disabled=owned;
+  b.onclick=()=>{
+   if(s.rub.frozen)return say('Разморозьте рублёвую карту для торгов',true);
+   if(s.rub.bal<item.price)return say('Недостаточно рублей для ставки',true);
+   s.rub.bal-=item.price;s.rub.hist.unshift({t:'Аукцион: '+item.name,v:-item.price,d:Date.now(),k:'Аукцион'});s.rub.hist=s.rub.hist.slice(0,50);
+   s.auctionOwned.push(item.id);fill();save();say('Покупка у NPC завершена. Предмет добавлен в коллекцию.');
+  };
+  box.append(b);a.append(box);
+ });
+ const c=$('cryptoItems');c.replaceChildren();let worth=0;
+ cryptoCatalog.forEach(coin=>{
+  const price=s.marketPrices[coin.id]||coin.base,qty=s.crypto[coin.id]||0,val=qty*price;worth+=val;
+  const box=el('div','panel'),r=el('div','row');
+  r.append(el('b','',coin.name+' ('+coin.id+')'),el('b','',fmt(price,'rub')+' / шт.'));
+  const amount=el('input');amount.type='number';amount.min='1';amount.step='1';amount.value='1';amount.setAttribute('aria-label','Количество '+coin.id);
+  const actions=el('div','grid');
+  const buy=el('button','main','Купить'),sell=el('button','','Продать');
+  buy.onclick=()=>{
+   const q=Math.floor(Number(amount.value)),cost=q*price;
+   if(!Number.isSafeInteger(q)||q<1)return say('Введите целое количество',true);
+   if(s.rub.frozen)return say('Разморозьте рублёвую карту',true);
+   if(s.rub.bal<cost)return say('Недостаточно рублей',true);
+   s.rub.bal-=cost;s.crypto[coin.id]=(s.crypto[coin.id]||0)+q;
+   s.rub.hist.unshift({t:'Биржа: покупка '+coin.id+' × '+q,v:-cost,d:Date.now(),k:'Биржа'});s.rub.hist=s.rub.hist.slice(0,50);
+   fill();save();say('Покупка выполнена');
+  };
+  sell.onclick=()=>{
+   const q=Math.floor(Number(amount.value)),held=s.crypto[coin.id]||0;
+   if(!Number.isSafeInteger(q)||q<1)return say('Введите целое количество',true);
+   if(q>held)return say('Столько монет нет в портфеле',true);
+   const proceeds=q*price;s.crypto[coin.id]-=q;s.rub.bal+=proceeds;
+   s.rub.hist.unshift({t:'Биржа: продажа '+coin.id+' × '+q,v:proceeds,d:Date.now(),k:'Биржа'});s.rub.hist=s.rub.hist.slice(0,50);
+   fill();save();say('Продажа выполнена');
+  };
+  actions.append(buy,sell);box.append(r,el('small','', 'В портфеле: '+qty+' · оценка '+fmt(val,'rub')),amount,actions);c.append(box);
+ });
+ $('cryptoWorth').textContent=fmt(worth,'rub');
+}
+
+$('refreshMarket').onclick=()=>{
+ cryptoCatalog.forEach(coin=>{
+  const old=s.marketPrices[coin.id]||coin.base;
+  const change=0.94+Math.random()*0.12;
+  const next=Math.max(1,Math.round(old*change));
+  s.marketPrices[coin.id]=next;
+  s.marketHistory[coin.id]=[...(s.marketHistory[coin.id]||[]),next].slice(-20);
+ });
+ save();say('Игровые курсы обновлены');
+};
+$('memoryGame').onclick=()=>{
+ const seq=Array.from({length:5},()=>Math.floor(Math.random()*9)+1);
+ const result=$('arcadeResult');
+ result.textContent='Запомни последовательность: '+seq.join(' · ')+' (она исчезнет через 4 секунды).';
+ setTimeout(()=>{
+  const answer=prompt('Введи последовательность цифр без пробелов:');
+  if(answer===null)return;
+  const ok=answer.replace(/\\D/g,'')===seq.join('');
+  if(ok){s.arcadeBest.memory=Math.max(s.arcadeBest.memory,5);save();}
+  result.textContent=(ok?'Верно!':'Не совпало.')+' Личный рекорд: '+s.arcadeBest.memory+'/5. Денежных призов нет.';
+ },4000);
+};
+$('quickMath').onclick=()=>{
+ const a=Math.floor(Math.random()*30)+10,b=Math.floor(Math.random()*30)+10,answer=prompt('Сколько будет '+a+' + '+b+'?');
+ if(answer===null)return;
+ const ok=Number(answer)===a+b;
+ if(ok){s.arcadeBest.math=(s.arcadeBest.math||0)+1;save();}
+ $('arcadeResult').textContent=(ok?'Правильно!':'Ответ: '+(a+b)+'.')+' Серия правильных ответов: '+(s.arcadeBest.math||0)+'. Денежных призов нет.';
+};
 $('goalform').onsubmit=e=>{
  e.preventDefault();const n=Math.round(Number($('goal').value)*100);
  if(!(n>=1&&n<=100000000000))return say('Введите сумму цели',true);
@@ -362,12 +520,10 @@ $('form').onsubmit=e=>{
 };
 $('setup').onsubmit=e=>{
  e.preventDefault();
- const w=s[s.cur],d=$('digits').value.replace(/\s/g,''),c=$('cvv').value,raw=$('newbal').value,n=Math.round(Number(raw)*100);
- if(!/^\d{12}$/.test(d))return say('Спереди нужно ровно 12 цифр',true);
- if(!/^\d{3}$/.test(c))return say('Код состоит из трёх цифр',true);
- if(raw===''||!(n>=0&&n<=100000000000))return say('Баланс: от 0 до 1 000 000 000',true);
- if(n!==w.bal){w.hist.unshift({t:'Изменение баланса',v:n-w.bal,d:Date.now()});w.hist=w.hist.slice(0,50);w.bal=n}
- w.digits=d;w.cvv=c;w.holder=$('holder').value.trim();fill();say('Карта сохранена ✓');save();
+ const w=s[s.cur],d=$('digits').value.replace(/\\s/g,''),c=$('cvv').value;
+ if(!/^\\d{12}$/.test(d))return say('Спереди нужно ровно 12 цифр',true);
+ if(!/^\\d{3}$/.test(c))return say('Код состоит из трёх цифр',true);
+ w.digits=d;w.cvv=c;w.holder=$('holder').value.trim();fill();say('Данные карты сохранены ✓');save();
 };
 $('cancel').onclick=close;
 $('search').oninput=render;
@@ -406,6 +562,18 @@ $('creditPayForm').onsubmit=e=>{
 $('creditPayAll').onclick=()=>{if(s.credit&&s.credit.active)repayCredit(s.credit.remaining);};
 
 
+$('ccSpendForm').onsubmit=e=>{
+ e.preventDefault();const cc=s.creditCard,amount=Math.round(Number($('ccSpendAmount').value)*100),name=$('ccSpendName').value.trim();
+ if(!Number.isFinite(amount)||amount<=0)return say('Введите сумму покупки',true);
+ if(amount>cc.limit-cc.used)return say('Недостаточно доступного кредитного лимита',true);
+ if(!name)return say('Укажите название покупки',true);
+ cc.used+=amount;s.rub.hist.unshift({t:'Кредитка · '+name,v:0,d:Date.now()});s.rub.hist=s.rub.hist.slice(0,50);
+ $('ccSpendAmount').value='';$('ccSpendName').value='';save();say('Покупка оплачена кредиткой ✓');
+};
+function repayCreditCard(amount){const cc=s.creditCard;if(!cc||cc.used<=0)return say('Задолженности по кредитке нет',true);if(s[s.cur].bal<amount)return say('На выбранной карте недостаточно средств',true);if(amount>cc.used)return say('Сумма больше задолженности',true);s[s.cur].bal-=amount;s[s.cur].hist.unshift({t:'Погашение кредитки Frozen',v:-amount,d:Date.now()});s[s.cur].hist=s[s.cur].hist.slice(0,50);cc.used-=amount;save();say(cc.used?'Платёж по кредитке принят ✓':'Кредитка полностью погашена ✓');}
+$('ccPayForm').onsubmit=e=>{e.preventDefault();const amount=Math.round(Number($('ccPayAmount').value)*100);if(!Number.isFinite(amount)||amount<=0)return say('Введите сумму погашения',true);repayCreditCard(amount);$('ccPayAmount').value='';};
+$('ccPayAll').onclick=()=>{if(s.creditCard&&s.creditCard.used)repayCreditCard(s.creditCard.used);};
+
 $('getSalary').onclick=()=>{
  const j=s.job;
  if(j.lastPaid&&Date.now()-j.lastPaid<86400000)return say('Зарплата пока недоступна',true);
@@ -443,8 +611,47 @@ document.querySelectorAll('[data-bill]').forEach(btn=>btn.onclick=()=>{
 
 $('reset').onclick=()=>{
  if(!armed){armed=true;$('reset').textContent='Нажмите ещё раз, чтобы стереть всё';setTimeout(()=>{armed=false;$('reset').textContent='Начать заново'},4000);return}
- armed=false;$('reset').textContent='Начать заново';s=fresh();s.credit={active:false,remaining:0,total:0,paid:0,currency:'rub',dueAt:0,rate:0,principal:0};s.job={name:'Курьер',salary:250000,lastPaid:0};s.deposit={active:false,amount:0,payout:0,currency:'rub',maturity:0,rate:0};s.billsPaid=0;s.creditScore=650;s.loanHistory=[];flipped.rub=flipped.eur=false;close();fill();say('Счета вернулись к стартовым');save();
+ armed=false;$('reset').textContent='Начать заново';s=fresh();s.credit={active:false,remaining:0,total:0,paid:0,currency:'rub',dueAt:0,rate:0,principal:0};s.job={name:'Курьер',salary:250000,lastPaid:0};s.deposit={active:false,amount:0,payout:0,currency:'rub',maturity:0,rate:0};s.billsPaid=0;s.creditScore=650;s.loanHistory=[];s.crypto={BTC:0,ETH:0,SNOW:0};s.auctionOwned=[];s.marketPrices={BTC:1250000,ETH:85000,SNOW:1250};s.marketHistory={BTC:[],ETH:[],SNOW:[]};s.arcadeBest={memory:0,math:0};flipped.rub=flipped.eur=false;close();fill();say('Счета вернулись к стартовым');save();
 };
+
+// Разносим большие блоки по отдельным вкладкам, сохраняя исходные обработчики и поля.
+(function buildTabs(){
+ const main=document.querySelector('main');
+ const reset=$('reset');
+ const nav=document.createElement('nav');nav.className='tabbar';nav.setAttribute('aria-label','Разделы Frozen Bank');
+ const views=document.createElement('div');views.id='tabViews';views.className='tabviews';
+ const defs=[
+  {id:'home',label:'Главная',icon:'🏠',heads:['Настроить карту','Ледяной сейф','Кэшбэк 5%','Финансовая сводка','Мои расходы','История']},
+  {id:'bank',label:'Банк',icon:'🏦',ids:['creditPanel','creditCardPanel','workPanel','depositPanel','billsPanel','ratingPanel']},
+  {id:'market',label:'Рынок',icon:'📈',ids:['auctionPanel','cryptoPanel']},
+  {id:'games',label:'Игры',icon:'🕹️',ids:['arcadePanel']}
+ ];
+ const sections=[...main.querySelectorAll(':scope > section')];
+ const byHead={};
+ sections.forEach(sec=>{const h=sec.querySelector('h2');if(h)byHead[h.textContent.trim()]=sec});
+ const setupSection=$('setup').closest('section');
+ if(setupSection)byHead['Настроить карту']=setupSection;
+ defs.forEach((d,i)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=d.icon+' '+d.label;b.setAttribute('aria-selected',i===0?'true':'false');b.setAttribute('role','tab');b.dataset.tab=d.id;
+  const panel=document.createElement('div');panel.className='tabview';panel.id='view-'+d.id;panel.setAttribute('role','tabpanel');panel.hidden=i!==0;
+  panel.append(document.createElement('p'));panel.firstChild.className='tabintro';panel.firstChild.textContent=
+   d.id==='home'?'Карты, накопления и история операций.':
+   d.id==='bank'?'Кредитка, кредиты, работа, вклады и платежи.':
+   d.id==='market'?'Покупай предметы и управляй игровым криптопортфелем.':
+   'Мини-игры для развлечения без денежных ставок.';
+  const targets=(d.heads||[]).map(h=>byHead[h]).filter(Boolean).concat((d.ids||[]).map(id=>$(id)).filter(Boolean));
+  targets.forEach(node=>panel.append(node));
+  nav.append(b);views.append(panel);
+  b.addEventListener('click',()=>{
+   [...nav.querySelectorAll('button')].forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+   [...views.children].forEach(x=>x.hidden=x!==panel);
+  });
+ });
+ // Сводка, расходы и история находятся в разделе «Главная».
+ main.insertBefore(nav,reset);
+ main.insertBefore(views,reset);
+})();
+
 applyTheme();fill();render();
 </script>
 
