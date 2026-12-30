@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head><body>
 <title>Frozen Bank</title>
 <meta name="claude:search" content="Игровой банк-симулятор с ненастоящими деньгами. Можно переводить, пополнять, платить, копить в ледяном сейфе и замораживать карту. Тёмно-синий ледяной стиль, на русском языке.">
@@ -57,11 +57,10 @@ li span{min-width:0;overflow-wrap:anywhere}li small{display:block}
 input[type=search]{width:100%;margin-bottom:8px}
 </style>
 <main>
-  <header class="row"><h1>❄ Frozen Bank</h1><button type="button" id="logout" style="padding:8px 10px">Выйти</button></header>
+  <header class="row"><h1>❄ Frozen Bank</h1></header>
 
   <div><div class="sum" id="total"></div><div class="mute" style="text-align:center" id="totalLabel"></div></div>
   <div class="grid"><button id="hide"></button><button id="theme">Сменить тему</button></div>
-  <button id="gift"></button>
   <div class="cards" id="cards"></div>
   <small style="text-align:center">Нажмите на выбранную карту, чтобы перевернуть</small>
 
@@ -109,6 +108,96 @@ input[type=search]{width:100%;margin-bottom:8px}
     <div class="row"><span class="mute">Получено за оплату услуг</span><b id="cash"></b></div>
   </section>
 
+  <section class="panel" id="creditPanel">
+    <h2>Кредит Frozen Bank</h2>
+    <div class="row"><span class="mute">Статус</span><b id="creditStatus">Нет активного кредита</b></div>
+    <div class="row"><span class="mute">Осталось выплатить</span><b id="creditRemaining">0,00 ₽</b></div>
+    <div class="row"><span class="mute">Сумма к возврату</span><b id="creditTotal">0,00 ₽</b></div>
+    <small id="creditInfo">Выберите сумму и срок. Кредит будет зачислен на выбранную карту.</small>
+    <form id="creditForm" style="margin-top:12px">
+      <label>Сумма кредита<input id="creditAmount" type="number" min="100" max="500000" step="100" inputmode="decimal" placeholder="Например, 10000" required></label>
+      <label>Срок кредита<select id="creditTerm">
+        <option value="7">7 дней · 5%</option>
+        <option value="14" selected>14 дней · 10%</option>
+        <option value="30">30 дней · 15%</option>
+      </select></label>
+      <button class="main" type="submit">Оформить кредит</button>
+    </form>
+    <form id="creditPayForm" style="margin-top:10px" hidden>
+      <label>Сумма погашения<input id="creditPayAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Сумма платежа" required></label>
+      <button class="main" type="submit">Погасить кредит</button>
+      <button type="button" id="creditPayAll">Погасить полностью</button>
+    </form>
+    <small>Игровая механика симулятора. Это не настоящий кредит и не реальные деньги.</small>
+  </section>
+
+
+  <section class="panel" id="workPanel">
+    <h2>Работа и доход</h2>
+    <div class="row"><span class="mute">Текущая профессия</span><b id="jobName">Курьер</b></div>
+    <div class="row"><span class="mute">Зарплата</span><b id="jobSalary">2 500,00 ₽</b></div>
+    <small id="jobInfo">Зарплату можно получать раз в игровые сутки.</small>
+    <button class="main" id="getSalary" type="button" style="width:100%;margin-top:10px">Получить зарплату</button>
+    <div class="grid" style="margin-top:10px">
+      <button type="button" data-job="Курьер" data-salary="250000">Курьер · 2 500 ₽</button>
+      <button type="button" data-job="Бариста" data-salary="320000">Бариста · 3 200 ₽</button>
+      <button type="button" data-job="Инженер" data-salary="550000">Инженер · 5 500 ₽</button>
+      <button type="button" data-job="Директор" data-salary="900000">Директор · 9 000 ₽</button>
+    </div>
+  </section>
+
+  <section class="panel" id="depositPanel">
+    <h2>Вклады и депозиты</h2>
+    <div class="row"><span class="mute">Активный вклад</span><b id="depositStatus">Нет вклада</b></div>
+    <div class="row"><span class="mute">Сумма вклада</span><b id="depositAmountView">0,00 ₽</b></div>
+    <div class="row"><span class="mute">К выплате</span><b id="depositPayout">0,00 ₽</b></div>
+    <small id="depositInfo">Открой вклад и получи проценты после окончания срока.</small>
+    <form id="depositForm" style="margin-top:10px">
+      <label>Сумма<input id="depositAmount" type="number" min="100" step="100" placeholder="Например, 5000" required></label>
+      <label>Срок
+        <select id="depositTerm">
+          <option value="7">7 дней · 3%</option>
+          <option value="14">14 дней · 7%</option>
+          <option value="30" selected>30 дней · 12%</option>
+        </select>
+      </label>
+      <button class="main" type="submit">Открыть вклад</button>
+    </form>
+    <button id="depositClose" type="button" style="width:100%;margin-top:8px" hidden>Забрать вклад с процентами</button>
+  </section>
+
+  <section class="panel" id="billsPanel">
+    <h2>Платежи и счета</h2>
+    <small>Оплачивай регулярные расходы виртуального персонажа.</small>
+    <div class="grid" style="margin-top:10px">
+      <button type="button" data-bill="Аренда жилья" data-cost="450000">🏠 Аренда · 4 500 ₽</button>
+      <button type="button" data-bill="Коммунальные услуги" data-cost="85000">💡 Коммуналка · 850 ₽</button>
+      <button type="button" data-bill="Интернет и связь" data-cost="30000">📱 Связь · 300 ₽</button>
+      <button type="button" data-bill="Продукты" data-cost="120000">🛒 Продукты · 1 200 ₽</button>
+      <button type="button" data-bill="Транспорт" data-cost="65000">🚌 Транспорт · 650 ₽</button>
+      <button type="button" data-bill="Развлечения" data-cost="90000">🎮 Развлечения · 900 ₽</button>
+    </div>
+    <div class="row" style="margin-top:12px"><span class="mute">Оплачено счетов</span><b id="billsPaid">0,00 ₽</b></div>
+  </section>
+
+  <section class="panel" id="ratingPanel">
+    <h2>Кредитный рейтинг</h2>
+    <div class="sum" id="creditScore">650</div>
+    <div class="bar"><span id="creditScoreBar" style="width:65%"></span></div>
+    <div class="row"><span class="mute">Категория</span><b id="creditGrade">Надёжный клиент</b></div>
+    <small id="creditScoreInfo">Погашай кредиты вовремя, чтобы улучшать рейтинг.</small>
+  </section>
+
+  <section class="panel" id="netWorthPanel">
+    <h2>Финансовая сводка</h2>
+    <div class="row"><span class="mute">Деньги на картах</span><b id="netCards"></b></div>
+    <div class="row"><span class="mute">В сейфе</span><b id="netSafe"></b></div>
+    <div class="row"><span class="mute">Во вкладах</span><b id="netDeposits"></b></div>
+    <div class="row"><span class="mute">Долги</span><b id="netDebt"></b></div>
+    <div class="divider"></div>
+    <div class="row"><b>Чистый капитал</b><b id="netWorth"></b></div>
+  </section>
+
   <section class="panel"><h2>Мои расходы</h2><div id="stats"></div></section>
 
   <section class="panel"><h2>История</h2><input type="search" id="search" placeholder="Поиск по истории" aria-label="Поиск по истории"><ul id="hist"></ul></section>
@@ -124,6 +213,13 @@ const wallet=(v,design,digits)=>({bal:v,safe:0,frozen:false,design,digits,cvv:'1
 const fresh=()=>({cur:'rub',rub:wallet(2500000,'black','000000000643'),eur:wallet(30000,'yellow','000000000978')});
 let s=fresh(),op=null,armed=false;
 try{const x=JSON.parse(localStorage.getItem('frozen-bank-3'));if(x&&x.rub&&x.eur&&CUR[x.cur])s=x}catch(e){}
+if(!s.credit)s.credit={active:false,remaining:0,total:0,paid:0,currency:'rub',dueAt:0,rate:0,principal:0};
+if(!s.job)s.job={name:'Курьер',salary:250000,lastPaid:0};
+if(!s.deposit)s.deposit={active:false,amount:0,payout:0,currency:'rub',maturity:0,rate:0};
+if(!s.billsPaid)s.billsPaid=0;
+if(!s.creditScore)s.creditScore=650;
+if(!s.loanHistory)s.loanHistory=[];
+
 const fmt=(n,c=s.cur)=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+CUR[c].sign;
 const other=()=>s.cur==='rub'?'eur':'rub';
 const conv=n=>s.cur==='rub'?Math.floor(n/RATE):n*RATE;
@@ -170,7 +266,7 @@ function render(){
  }
  $('total').textContent=s.hidden?'•••• '+CUR[s.cur].sign:fmt(s[s.cur].bal);
  $('hide').textContent=s.hidden?'Показать баланс':'Скрыть баланс';
- const got=s.gift===new Date().toDateString();$('gift').disabled=got;$('gift').textContent=got?'🎁 Подарок получен, ждём завтра':'🎁 Забрать подарок дня';$('totalLabel').textContent='Баланс · '+CUR[s.cur].name;
+ $('totalLabel').textContent='Баланс · '+CUR[s.cur].name;
  document.querySelectorAll('#swatches button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===s[s.cur].design));
  const w=s[s.cur];
  $('safe').textContent=fmt(w.safe);extras(w);
@@ -179,6 +275,14 @@ function render(){
 }
 function extras(w){
  $('cash').textContent=fmt(w.cash||0);
+ const cr=s.credit,active=!!(cr&&cr.active&&cr.remaining>0);
+ $('creditStatus').textContent=active?'Активен':'Нет активного кредита';
+ $('creditRemaining').textContent=fmt(active?cr.remaining:0,active?cr.currency:s.cur);
+ $('creditTotal').textContent=fmt(active?cr.total:0,active?cr.currency:s.cur);
+ $('creditInfo').textContent=active?'Срок до '+new Date(cr.dueAt).toLocaleDateString('ru-RU')+'. Уже выплачено: '+fmt(cr.paid,cr.currency)+'. Проценты: '+cr.rate+'%.':'Выберите сумму и срок. Кредит будет зачислен на выбранную карту.';
+ $('creditForm').hidden=active;
+ $('creditPayForm').hidden=!active;
+ $('creditPayAmount').max=active?(cr.remaining/100).toFixed(2):'';
  const pct=w.goal?Math.min(100,Math.floor(w.safe*100/w.goal)):0;
  $('goalbar').style.width=pct+'%';
  $('goaltext').textContent=!w.goal?'Цель не задана':pct>=100?'Цель '+fmt(w.goal)+' достигнута 🎉':pct+'% от '+fmt(w.goal);
@@ -187,6 +291,33 @@ function extras(w){
  $('stats').replaceChildren(...(list.length?list.map(([k,v])=>{
   const d=el('div'),r=el('div','row'),bar=el('div','bar'),f=el('span');r.append(el('span','',k),el('b','',fmt(v)));f.style.width=v*100/max+'%';bar.append(f);d.append(r,bar);return d
  }):[el('small','','Оплатите что-нибудь или сделайте перевод, и здесь появится разбивка')]));
+ const job=s.job;
+ $('jobName').textContent=job.name;
+ $('jobSalary').textContent=fmt(job.salary,'rub');
+ const canSalary=!job.lastPaid||Date.now()-job.lastPaid>=86400000;
+ $('getSalary').disabled=!canSalary;
+ $('getSalary').textContent=canSalary?'Получить зарплату':'Зарплата уже получена';
+ $('jobInfo').textContent=canSalary?'Следующая выплата доступна сейчас.':'Следующая зарплата: '+new Date(job.lastPaid+86400000).toLocaleString('ru-RU');
+ const dep=s.deposit,depOn=!!(dep&&dep.active);
+ $('depositStatus').textContent=depOn?'Активен до '+new Date(dep.maturity).toLocaleDateString('ru-RU'):'Нет вклада';
+ $('depositAmountView').textContent=fmt(depOn?dep.amount:0,depOn?dep.currency:s.cur);
+ $('depositPayout').textContent=fmt(depOn?dep.payout:0,depOn?dep.currency:s.cur);
+ $('depositInfo').textContent=depOn?'Процентная ставка: '+dep.rate+'%. Доход: '+fmt(dep.payout-dep.amount,dep.currency)+'.':'Вклад можно закрыть после наступления даты погашения.';
+ $('depositForm').hidden=depOn;
+ $('depositClose').hidden=!depOn||Date.now()<dep.maturity;
+ $('billsPaid').textContent=fmt(s.billsPaid||0,'rub');
+ const score=Math.max(300,Math.min(900,s.creditScore||650));
+ $('creditScore').textContent=score;
+ $('creditScoreBar').style.width=((score-300)/600*100)+'%';
+ $('creditGrade').textContent=score>=800?'Отличный рейтинг':score>=700?'Хороший рейтинг':score>=600?'Надёжный клиент':score>=500?'Есть риски':'Низкий рейтинг';
+ $('creditScoreInfo').textContent='Рейтинг меняется после погашения кредита и просрочек.';
+ const rubNet=s.rub.bal+s.rub.safe+(depOn&&dep.currency==='rub'?dep.amount:0)-(s.credit&&s.credit.active&&s.credit.currency==='rub'?s.credit.remaining:0);
+ const eurNet=s.eur.bal+s.eur.safe+(depOn&&dep.currency==='eur'?dep.amount:0)-(s.credit&&s.credit.active&&s.credit.currency==='eur'?s.credit.remaining:0);
+ $('netCards').textContent=fmt(s.rub.bal,'rub')+' · '+fmt(s.eur.bal,'eur');
+ $('netSafe').textContent=fmt(s.rub.safe,'rub')+' · '+fmt(s.eur.safe,'eur');
+ $('netDeposits').textContent=depOn?fmt(dep.amount,dep.currency):'0,00';
+ $('netDebt').textContent=s.credit&&s.credit.active?fmt(s.credit.remaining,s.credit.currency):'Нет';
+ $('netWorth').textContent=fmt(rubNet,'rub')+' · '+fmt(eurNet,'eur');
 }
 $('goalform').onsubmit=e=>{
  e.preventDefault();const n=Math.round(Number($('goal').value)*100);
@@ -243,15 +374,76 @@ $('search').oninput=render;
 $('hide').onclick=()=>{s.hidden=!s.hidden;save()};
 const applyTheme=()=>{if(s.theme)document.documentElement.dataset.theme=s.theme};
 $('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');s.theme=cur==='dark'?'light':'dark';applyTheme();save()};
-$('gift').onclick=()=>{
- const today=new Date().toDateString();if(s.gift===today)return;
- const w=s[s.cur],v=(s.cur==='rub'?100+Math.floor(Math.random()*901):1+Math.floor(Math.random()*10))*100;
- s.gift=today;w.bal+=v;w.hist.unshift({t:'Подарок дня',v,d:Date.now()});w.hist=w.hist.slice(0,50);fill();say('🎁 +'+fmt(v));save();
-};
+
 $('freeze').onclick=()=>{const w=s[s.cur];w.frozen=!w.frozen;close();say(w.frozen?'Переводы, оплата и обмен с этой карты отключены':'Карта снова работает');save()};
+
+$('creditForm').onsubmit=e=>{
+ e.preventDefault();
+ const amount=Math.round(Number($('creditAmount').value)*100);
+ const term=Number($('creditTerm').value),rates={7:5,14:10,30:15},rate=rates[term];
+ if(!Number.isFinite(amount)||amount<10000||amount>50000000)return say('Кредит доступен от 100 до 500 000',true);
+ if(s.credit&&s.credit.active&&s.credit.remaining>0)return say('Сначала погасите текущий кредит',true);
+ const total=Math.ceil(amount*(1+rate/100)),w=s[s.cur];
+ w.bal+=amount;w.hist.unshift({t:'Получен кредит Frozen Bank',v:amount,d:Date.now()});w.hist=w.hist.slice(0,50);
+ s.credit={active:true,principal:amount,total,remaining:total,paid:0,currency:s.cur,dueAt:Date.now()+term*86400000,rate};
+ $('creditAmount').value='';fill();save();say('Кредит зачислен на карту ✓');
+};
+function repayCredit(amount){
+ const cr=s.credit;
+ if(!cr||!cr.active||cr.remaining<=0)return say('Активного кредита нет',true);
+ if(s[cr.currency].bal<amount)return say('На карте недостаточно средств для погашения',true);
+ s[cr.currency].bal-=amount;s[cr.currency].hist.unshift({t:'Погашение кредита Frozen Bank',v:-amount,d:Date.now()});s[cr.currency].hist=s[cr.currency].hist.slice(0,50);
+ cr.remaining-=amount;cr.paid+=amount;
+ if(cr.remaining<=0){cr.remaining=0;cr.active=false;s[cr.currency].hist.unshift({t:'Кредит полностью погашен',v:0,d:Date.now()});}
+ fill();save();say(cr.active?'Платёж по кредиту принят ✓':'Кредит полностью погашен ✓');
+}
+$('creditPayForm').onsubmit=e=>{
+ e.preventDefault();const amount=Math.round(Number($('creditPayAmount').value)*100);
+ if(!Number.isFinite(amount)||amount<=0)return say('Введите сумму погашения',true);
+ if(!s.credit||amount>s.credit.remaining)return say('Сумма больше остатка долга',true);
+ repayCredit(amount);$('creditPayAmount').value='';
+};
+$('creditPayAll').onclick=()=>{if(s.credit&&s.credit.active)repayCredit(s.credit.remaining);};
+
+
+$('getSalary').onclick=()=>{
+ const j=s.job;
+ if(j.lastPaid&&Date.now()-j.lastPaid<86400000)return say('Зарплата пока недоступна',true);
+ s.rub.bal+=j.salary;s.rub.hist.unshift({t:'Зарплата · '+j.name,v:j.salary,d:Date.now()});s.rub.hist=s.rub.hist.slice(0,50);
+ j.lastPaid=Date.now();fill();save();say('Зарплата зачислена ✓');
+};
+document.querySelectorAll('[data-job]').forEach(btn=>btn.onclick=()=>{
+ s.job.name=btn.dataset.job;s.job.salary=Number(btn.dataset.salary);save();say('Профессия изменена: '+s.job.name);
+});
+$('depositForm').onsubmit=e=>{
+ e.preventDefault();
+ if(s.deposit&&s.deposit.active)return say('Сначала закройте текущий вклад',true);
+ const amount=Math.round(Number($('depositAmount').value)*100),term=Number($('depositTerm').value);
+ const rates={7:3,14:7,30:12},rate=rates[term],w=s[s.cur];
+ if(!Number.isFinite(amount)||amount<10000||amount>w.bal)return say('Недостаточно средств или неверная сумма',true);
+ const payout=Math.round(amount*(1+rate/100));
+ w.bal-=amount;w.hist.unshift({t:'Открыт вклад Frozen Bank',v:-amount,d:Date.now()});w.hist=w.hist.slice(0,50);
+ s.deposit={active:true,amount,payout,currency:s.cur,maturity:Date.now()+term*86400000,rate};
+ $('depositAmount').value='';fill();save();say('Вклад открыт ✓');
+};
+$('depositClose').onclick=()=>{
+ const d=s.deposit;
+ if(!d||!d.active||Date.now()<d.maturity)return say('Срок вклада ещё не закончился',true);
+ const w=s[d.currency];w.bal+=d.payout;w.hist.unshift({t:'Закрытие вклада с процентами',v:d.payout,d:Date.now()});w.hist=w.hist.slice(0,50);
+ s.deposit={active:false,amount:0,payout:0,currency:d.currency,maturity:0,rate:0};
+ s.creditScore=Math.min(900,(s.creditScore||650)+5);fill();save();say('Вклад закрыт, проценты начислены ✓');
+};
+document.querySelectorAll('[data-bill]').forEach(btn=>btn.onclick=()=>{
+ const cost=Number(btn.dataset.cost),w=s.rub;
+ if(w.frozen)return say('Карта заморожена',true);
+ if(w.bal<cost)return say('Недостаточно рублей для оплаты',true);
+ w.bal-=cost;w.hist.unshift({t:'Счёт: '+btn.dataset.bill,v:-cost,d:Date.now(),k:'Счета'});w.hist=w.hist.slice(0,50);
+ s.billsPaid=(s.billsPaid||0)+cost;fill();save();say('Счёт оплачен ✓');
+});
+
 $('reset').onclick=()=>{
  if(!armed){armed=true;$('reset').textContent='Нажмите ещё раз, чтобы стереть всё';setTimeout(()=>{armed=false;$('reset').textContent='Начать заново'},4000);return}
- armed=false;$('reset').textContent='Начать заново';s=fresh();flipped.rub=flipped.eur=false;close();fill();say('Счета вернулись к стартовым');save();
+ armed=false;$('reset').textContent='Начать заново';s=fresh();s.credit={active:false,remaining:0,total:0,paid:0,currency:'rub',dueAt:0,rate:0,principal:0};s.job={name:'Курьер',salary:250000,lastPaid:0};s.deposit={active:false,amount:0,payout:0,currency:'rub',maturity:0,rate:0};s.billsPaid=0;s.creditScore=650;s.loanHistory=[];flipped.rub=flipped.eur=false;close();fill();say('Счета вернулись к стартовым');save();
 };
 applyTheme();fill();render();
 </script>
