@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head><body>
+<title>Frozen Bank</title>
+<meta name="claude:search" content="Игровой банк-симулятор с ненастоящими деньгами. Можно переводить, пополнять, платить, копить в ледяном сейфе и замораживать карту. Тёмно-синий ледяной стиль, на русском языке.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;700&display=swap">
+<style>
+/* одна колонка как в мобильном банке: карта, действия, сейф, история */
+:root{--bg:#eef5fa;--panel:#fff;--fg:#0c2238;--mute:#587087;--line:#d3e3ee;--accent:#0a6fb8;--on:#fff;--plus:#0b7a5c;--bad:#b3364a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071321;--panel:#0e2034;--fg:#e6f4ff;--mute:#8faac2;--line:#1d3954;--accent:#6fd0ff;--on:#05131f;--plus:#62dcb4;--bad:#ff8fa0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#071321;--panel:#0e2034;--fg:#e6f4ff;--mute:#8faac2;--line:#1d3954;--accent:#6fd0ff;--on:#05131f;--plus:#62dcb4;--bad:#ff8fa0;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 Onest,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;margin:0}h1{font-size:19px}h2{font-size:13px;margin-bottom:10px}
+small,.mute{color:var(--mute)}
+.cards{display:grid;gap:12px}
+.card{position:relative;width:100%;aspect-ratio:1.586;padding:0;border:0;background:none;border-radius:18px;perspective:1000px;text-align:left;transition:opacity .3s}
+.card[aria-pressed=false]{opacity:.6}
+.card[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:3px}
+.flip{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .6s}
+.card.back .flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;overflow:hidden;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--cbg);color:var(--cfg);display:flex;flex-direction:column;justify-content:space-between;padding:18px 20px;box-shadow:0 8px 20px #0004}
+.face.rear{transform:rotateY(180deg);padding:18px 0;justify-content:flex-start;gap:16px}
+.card.frozen .face{filter:grayscale(1) brightness(.75)}
+.stripe{display:block;height:42px;background:#08080a;border-block:1px solid #ffffff30}
+.sign{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 20px}
+.sign b{background:#fff;color:#111;border-radius:6px;padding:6px 14px;font-size:18px;letter-spacing:.2em;font-style:italic}
+.rear small{margin:auto 20px 0;color:inherit}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo i{font-style:normal;display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--mark);color:var(--markfg);font-size:21px}
+.black{--cbg:linear-gradient(140deg,#2b2b2e,#0c0c0e 65%);--cfg:#fff;--mark:#ffdd2d;--markfg:#111}
+.yellow{--cbg:linear-gradient(140deg,#ffe651,#ffd417);--cfg:#141414;--mark:#141414;--markfg:#ffdd2d}
+.white{--cbg:linear-gradient(140deg,#fff,#dde1e6);--cfg:#141414;--mark:#ffdd2d;--markfg:#111}
+.blue{--cbg:linear-gradient(140deg,#1f7ae0,#0a2f75);--cfg:#fff;--mark:#fff;--markfg:#0a2f75}
+.violet{--cbg:linear-gradient(140deg,#7b4dd6,#24104f);--cfg:#fff;--mark:#fff;--markfg:#24104f}
+.chip{width:40px;height:29px;border-radius:7px;background:repeating-linear-gradient(0deg,transparent 0 8px,#8a6a1f88 8px 9px),linear-gradient(135deg,#f3f3f3,#a9a9ad)}
+.num{display:block;font-size:clamp(15px,4.8vw,19px);font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.swatches button{width:44px;height:44px;border-radius:50%;background:var(--cbg);padding:0}
+.swatches button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:2px}
+label{display:grid;gap:4px}
+.sum{font:700 clamp(26px,9vw,36px) Unbounded,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:center}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+button,input,select{font:inherit;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:12px;min-width:0}
+button{cursor:pointer;font-weight:500}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+form{display:grid;gap:10px}input,select{width:100%;background:var(--bg)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+li b{white-space:nowrap;font-variant-numeric:tabular-nums}.plus{color:var(--plus)}
+#msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:12px;border-radius:12px;background:var(--fg);color:var(--bg);text-align:center;font-weight:500;z-index:5}#msg:empty{display:none}#msg.err{background:var(--bad)}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 10px}.bar span{display:block;height:100%;background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:8px 12px;border-radius:20px;font-size:14px;overflow-wrap:anywhere}
+li span{min-width:0;overflow-wrap:anywhere}li small{display:block}
+input[type=search]{width:100%;margin-bottom:8px}
+</style>
+<section id="auth" style="max-width:420px;margin:10vh auto;padding:24px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;display:grid;gap:14px">
+  <h1>❄ Frozen Bank</h1>
+  <p class="mute" style="margin:0">Войди в свой аккаунт или создай новый. Баланс и история будут храниться в облаке.</p>
+  <div class="grid"><button type="button" id="authLogin" class="main">Войти</button><button type="button" id="authRegister">Регистрация</button></div>
+  <form id="authForm" style="display:grid;gap:10px">
+    <label>Никнейм<input id="authNick" maxlength="20" autocomplete="username" placeholder="Например, frozencove" required></label>
+    <label>Пароль<input id="authPassword" type="password" minlength="6" maxlength="72" autocomplete="current-password" placeholder="Минимум 6 символов" required></label>
+    <button class="main" id="authSubmit">Войти</button>
+  </form>
+  <small id="authMessage" role="status"></small>
+</section>
+<main hidden>
+  <header class="row"><h1>❄ Frozen Bank</h1><button type="button" id="logout" style="padding:8px 10px">Выйти</button></header>
+
+  <div><div class="sum" id="total"></div><div class="mute" style="text-align:center" id="totalLabel"></div></div>
+  <div class="grid"><button id="hide"></button><button id="theme">Сменить тему</button></div>
+  <button id="gift"></button>
+  <div class="cards" id="cards"></div>
+  <small style="text-align:center">Нажмите на выбранную карту, чтобы перевернуть</small>
+
+  <div class="grid">
+    <button data-op="send">Перевести</button><button data-op="topup">Пополнить</button>
+    <button data-op="pay">Оплатить</button><button data-op="swap">Обменять</button><button id="freeze" style="grid-column:1/-1"></button>
+  </div>
+
+  <section class="panel" id="sheet" hidden>
+    <h2 id="title"></h2>
+    <form id="form">
+      <div id="who" style="display:grid;gap:8px"><input id="target" maxlength="40" autocomplete="off"><div class="chips" id="chips"></div></div>
+      <input id="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="Сумма" aria-label="Сумма" required>
+      <small id="hint"></small>
+      <button class="main" id="go"></button>
+      <button type="button" id="cancel">Отмена</button>
+    </form>
+  </section>
+  <div id="msg" role="status"></div>
+
+  <section class="panel">
+    <h2>Настроить карту</h2>
+    <form id="setup" novalidate>
+      <div class="swatches" id="swatches"></div>
+      <label>Имя на карте<input id="holder" maxlength="24" autocomplete="off"></label>
+      <label>Цифры спереди (12 после 0000)<input id="digits" inputmode="numeric" autocomplete="off"><small id="count"></small></label>
+      <label>Три цифры на обороте<input id="cvv" inputmode="numeric" maxlength="3" autocomplete="off"></label>
+      <label>Баланс карты<input id="newbal" type="number" inputmode="decimal" min="0" step="0.01"></label>
+      <small>Только выдуманные цифры. Не вводите данные настоящей карты.</small>
+      <button class="main">Сохранить</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Ледяной сейф</h2>
+    <div class="row"><span class="mute">Накоплено</span><b id="safe"></b></div>
+    <div class="bar" style="margin-top:10px"><span id="goalbar"></span></div>
+    <small id="goaltext"></small>
+    <form id="goalform" novalidate style="margin-top:10px"><input id="goal" type="number" inputmode="decimal" min="0" placeholder="Цель накопления" aria-label="Цель накопления"><button>Задать цель</button></form>
+    <div class="grid" style="margin-top:12px"><button data-op="put">Положить</button><button data-op="take">Забрать</button></div>
+  </section>
+
+  <section class="panel">
+    <h2>Кэшбэк 5%</h2>
+    <div class="row"><span class="mute">Получено за оплату услуг</span><b id="cash"></b></div>
+  </section>
+
+  <section class="panel"><h2>Мои расходы</h2><div id="stats"></div></section>
+
+  <section class="panel"><h2>История</h2><input type="search" id="search" placeholder="Поиск по истории" aria-label="Поиск по истории"><ul id="hist"></ul></section>
+  <button id="reset">Начать заново</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CUR={rub:{name:'Рубли',sign:'₽'},eur:{name:'Евро',sign:'€'}};
+const DESIGNS={black:'Чёрная',yellow:'Жёлтая',white:'Белая',blue:'Синяя',violet:'Фиолетовая'};
+const RATE=100; // игровой курс: 1 € = 100 ₽
+// суммы хранятся в копейках и центах
+const wallet=(v,design,digits)=>({bal:v,safe:0,frozen:false,design,digits,cvv:'123',hist:[{t:'Приветственный бонус',v}]});
+const fresh=()=>({cur:'rub',rub:wallet(2500000,'black','000000000643'),eur:wallet(30000,'yellow','000000000978')});
+let s=fresh(),op=null,armed=false;
+try{const x=JSON.parse(localStorage.getItem('frozen-bank-3'));if(x&&x.rub&&x.eur&&CUR[x.cur])s=x}catch(e){}
+const fmt=(n,c=s.cur)=>(n/100).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' '+CUR[c].sign;
+const other=()=>s.cur==='rub'?'eur':'rub';
+const conv=n=>s.cur==='rub'?Math.floor(n/RATE):n*RATE;
+const OPS={
+ send:{title:'Перевод',go:'Перевести',list:['Снеговик Боря','Пингвин Петя','Мама'],label:x=>'Перевод: '+x,sign:-1},
+ topup:{title:'Пополнение',go:'Пополнить',list:['Зарплата на льдине','Подарок на Новый год','Найдено в сугробе'],label:x=>x,sign:1},
+ pay:{title:'Оплата услуг',go:'Оплатить',list:['Мороженое','Отопление иглу','Связь «Снегофон»','Мандарины'],label:x=>x,sign:-1},
+ swap:{title:'Обмен валюты',go:'Обменять',sign:-1},
+ put:{title:'Положить в сейф',go:'Положить',label:()=>'В ледяной сейф',sign:-1},
+ take:{title:'Забрать из сейфа',go:'Забрать',label:()=>'Из ледяного сейфа',sign:1}
+};
+let timer;function say(t,bad){$('msg').textContent=t;$('msg').className=bad?'err':'';clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3500)}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+const flipped={rub:false,eur:false};
+const group=d=>('0000'+d).replace(/(.{4})(?=.)/g,'$1 ');
+const logo=()=>{const l=el('span','logo');l.append(el('i','','❄'),el('span','','Frozen'));return l};
+const cards={};
+for(const c in CUR){
+ const b=el('button'),flip=el('span','flip'),front=el('span','face'),rear=el('span','face rear');b.type='button';
+ const top=el('span','row'),state=el('span');top.append(logo(),state);
+ const num=el('span','num'),holder=el('span'),bot=el('span','row');bot.append(holder,el('span','',CUR[c].sign));
+ front.append(top,el('span','chip'),num,bot);
+ const sign=el('span','sign'),code=el('b');sign.append(el('span','','код'),code);
+ rear.append(el('span','stripe'),sign,el('small','','Frozen Bank'));
+ flip.append(front,rear);b.append(flip);$('cards').append(b);
+ cards[c]={b,state,holder,num,code,front,rear};
+ b.onclick=()=>{if(s.cur===c)flipped[c]=!flipped[c];else{s.cur=c;close();say('');fill()}save()};
+}
+for(const d in DESIGNS){
+ const b=el('button',d);b.type='button';b.dataset.d=d;b.setAttribute('aria-label',DESIGNS[d]);
+ b.onclick=()=>{s[s.cur].design=d;save()};$('swatches').append(b);
+}
+function count(){const i=$('digits');i.value=i.value.replace(/\D/g,'').slice(0,12);$('count').textContent='Введено '+i.value.length+' из 12'}
+$('digits').oninput=count;
+function fill(){const w=s[s.cur];$('digits').value=w.digits;$('holder').value=w.holder||'';$('cvv').value=w.cvv;$('newbal').value=(w.bal/100).toFixed(2);count()}
+function render(){
+ for(const c in CUR){
+  const w=s[c],k=cards[c];
+  k.b.className='card '+w.design+(w.frozen?' frozen':'')+(flipped[c]?' back':'');
+  k.b.setAttribute('aria-pressed',s.cur===c);
+  k.state.textContent=w.frozen?'заморожена':'';
+  k.num.textContent=group(w.digits);k.holder.textContent=w.holder||CUR[c].name+' '+CUR[c].sign;k.code.textContent=w.cvv;
+  k.front.setAttribute('aria-hidden',flipped[c]);k.rear.setAttribute('aria-hidden',!flipped[c]);
+ }
+ $('total').textContent=s.hidden?'•••• '+CUR[s.cur].sign:fmt(s[s.cur].bal);
+ $('hide').textContent=s.hidden?'Показать баланс':'Скрыть баланс';
+ const got=s.gift===new Date().toDateString();$('gift').disabled=got;$('gift').textContent=got?'🎁 Подарок получен, ждём завтра':'🎁 Забрать подарок дня';$('totalLabel').textContent='Баланс · '+CUR[s.cur].name;
+ document.querySelectorAll('#swatches button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===s[s.cur].design));
+ const w=s[s.cur];
+ $('safe').textContent=fmt(w.safe);extras(w);
+ $('freeze').textContent=(w.frozen?'Разморозить':'Заморозить')+' карту '+CUR[s.cur].sign;
+ $('hist').replaceChildren(...w.hist.filter(h=>h.t.toLowerCase().includes($('search').value.trim().toLowerCase())).map(h=>{const li=el('li'),b=el('b',h.v>0?'plus':'',(h.v>0?'+':'−')+fmt(Math.abs(h.v)));const a=el('span','',h.t);if(h.d)a.append(el('small','',new Date(h.d).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})));li.append(a,b);return li}));
+}
+function extras(w){
+ $('cash').textContent=fmt(w.cash||0);
+ const pct=w.goal?Math.min(100,Math.floor(w.safe*100/w.goal)):0;
+ $('goalbar').style.width=pct+'%';
+ $('goaltext').textContent=!w.goal?'Цель не задана':pct>=100?'Цель '+fmt(w.goal)+' достигнута 🎉':pct+'% от '+fmt(w.goal);
+ const sum={};w.hist.forEach(x=>{if(x.k)sum[x.k]=(sum[x.k]||0)-x.v});
+ const list=Object.entries(sum).sort((a,b)=>b[1]-a[1]),max=list.length?list[0][1]:1;
+ $('stats').replaceChildren(...(list.length?list.map(([k,v])=>{
+  const d=el('div'),r=el('div','row'),bar=el('div','bar'),f=el('span');r.append(el('span','',k),el('b','',fmt(v)));f.style.width=v*100/max+'%';bar.append(f);d.append(r,bar);return d
+ }):[el('small','','Оплатите что-нибудь или сделайте перевод, и здесь появится разбивка')]));
+}
+$('goalform').onsubmit=e=>{
+ e.preventDefault();const n=Math.round(Number($('goal').value)*100);
+ if(!(n>=1&&n<=100000000000))return say('Введите сумму цели',true);
+ s[s.cur].goal=n;$('goal').value='';say('Цель сохранена ✓');save();
+};
+function save(){try{localStorage.setItem('frozen-bank-3',JSON.stringify(s))}catch(e){}render()}
+function close(){op=null;$('sheet').hidden=true}
+function hint(){const n=Math.round(Number($('amount').value)*100);$('hint').textContent=op==='swap'?'Курс: 1 € = '+RATE+' ₽. Получите '+fmt(n>0?conv(n):0,other()):''}
+$('amount').oninput=hint;
+document.querySelectorAll('[data-op]').forEach(btn=>btn.onclick=()=>{
+ op=btn.dataset.op;const o=OPS[op];say('');
+ $('title').textContent=o.title+' · '+CUR[s.cur].name;$('go').textContent=o.go;
+ $('who').hidden=!o.list;$('target').value='';
+ $('target').placeholder=op==='send'?'Кому перевести (любое имя)':op==='pay'?'Название услуги (любое)':'Откуда деньги';
+ $('target').setAttribute('aria-label',$('target').placeholder);
+ $('chips').replaceChildren(...[...new Set([...((s.mine||{})[op]||[]),...(o.list||[])])].slice(0,8).map(x=>{const c=el('button','',x);c.type='button';c.onclick=()=>{$('target').value=x};return c}));
+ $('amount').value='';hint();$('sheet').hidden=false;$('amount').focus();
+});
+$('form').onsubmit=e=>{
+ e.preventDefault();if(!op)return;const op0=op;
+ const n=Math.round(Number($('amount').value)*100),o=OPS[op],w=s[s.cur];
+ if(!(n>=1&&n<=100000000))return say('Введите сумму от 0,01 до 1 000 000',true);
+ if(w.frozen&&['send','pay','swap'].includes(op))return say('Карта заморожена. Сначала разморозьте её.',true);
+ if(op==='take'&&n>w.safe)return say('В сейфе столько нет',true);
+ if(o.sign<0&&n>w.bal)return say('Недостаточно денег на карте',true);
+ const add=(x,t,v)=>{x.bal+=v;x.hist.unshift({t,v,d:Date.now()});x.hist=x.hist.slice(0,50)};
+ const name=$('target').value.trim();
+ if(o.list&&!name)return say(op==='send'?'Напишите, кому перевести':op==='pay'?'Напишите название услуги':'Напишите, откуда деньги',true);
+ if(o.list){s.mine=s.mine||{};s.mine[op]=[name,...(s.mine[op]||[]).filter(x=>x!==name)].slice(0,5)}
+ if(op==='swap'){
+  const got=conv(n);if(got<1)return say('Слишком маленькая сумма для обмена',true);
+  add(w,'Обмен на '+CUR[other()].name.toLowerCase(),-n);add(s[other()],'Обмен из '+(s.cur==='rub'?'рублей':'евро'),got);
+ }else{
+  if(op==='put')w.safe+=n;if(op==='take')w.safe-=n;
+  add(w,o.label(name),o.sign*n);
+  if(op==='send'||op==='pay')w.hist[0].k=op==='send'?'Переводы':name;
+  const back=op==='pay'?Math.floor(n*5/100):0;
+  if(back){add(w,'Кэшбэк 5%',back);w.cash=(w.cash||0)+back}
+ }
+ close();fill();say(op0==='pay'?'Оплачено ✓ Кэшбэк начислен':'Готово ✓');save();
+};
+$('setup').onsubmit=e=>{
+ e.preventDefault();
+ const w=s[s.cur],d=$('digits').value.replace(/\s/g,''),c=$('cvv').value,raw=$('newbal').value,n=Math.round(Number(raw)*100);
+ if(!/^\d{12}$/.test(d))return say('Спереди нужно ровно 12 цифр',true);
+ if(!/^\d{3}$/.test(c))return say('Код состоит из трёх цифр',true);
+ if(raw===''||!(n>=0&&n<=100000000000))return say('Баланс: от 0 до 1 000 000 000',true);
+ if(n!==w.bal){w.hist.unshift({t:'Изменение баланса',v:n-w.bal,d:Date.now()});w.hist=w.hist.slice(0,50);w.bal=n}
+ w.digits=d;w.cvv=c;w.holder=$('holder').value.trim();fill();say('Карта сохранена ✓');save();
+};
+$('cancel').onclick=close;
+$('search').oninput=render;
+$('hide').onclick=()=>{s.hidden=!s.hidden;save()};
+const applyTheme=()=>{if(s.theme)document.documentElement.dataset.theme=s.theme};
+$('theme').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');s.theme=cur==='dark'?'light':'dark';applyTheme();save()};
+$('gift').onclick=()=>{
+ const today=new Date().toDateString();if(s.gift===today)return;
+ const w=s[s.cur],v=(s.cur==='rub'?100+Math.floor(Math.random()*901):1+Math.floor(Math.random()*10))*100;
+ s.gift=today;w.bal+=v;w.hist.unshift({t:'Подарок дня',v,d:Date.now()});w.hist=w.hist.slice(0,50);fill();say('🎁 +'+fmt(v));save();
+};
+$('freeze').onclick=()=>{const w=s[s.cur];w.frozen=!w.frozen;close();say(w.frozen?'Переводы, оплата и обмен с этой карты отключены':'Карта снова работает');save()};
+$('reset').onclick=()=>{
+ if(!armed){armed=true;$('reset').textContent='Нажмите ещё раз, чтобы стереть всё';setTimeout(()=>{armed=false;$('reset').textContent='Начать заново'},4000);return}
+ armed=false;$('reset').textContent='Начать заново';s=fresh();flipped.rub=flipped.eur=false;close();fill();say('Счета вернулись к стартовым');save();
+};
+applyTheme();fill();render();
+</script>
+
+
+<script>
+(() => {
+  // Укажи URL и anon/publishable key своего проекта Supabase.
+  const SUPABASE_URL = 'PASTE_SUPABASE_PROJECT_URL';
+  const SUPABASE_ANON_KEY = 'PASTE_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
+  const authBox = document.getElementById('auth');
+  const main = document.querySelector('main');
+  const authForm = document.getElementById('authForm');
+  const nickInput = document.getElementById('authNick');
+  const passwordInput = document.getElementById('authPassword');
+  const authMessage = document.getElementById('authMessage');
+  const submit = document.getElementById('authSubmit');
+  let mode = 'login', client = null, currentUser = null, saveTimer = null, saving = Promise.resolve();
+
+  const message = (value, bad=false) => {
+    authMessage.textContent = value;
+    authMessage.style.color = bad ? 'var(--bad)' : 'var(--plus)';
+  };
+  const setMode = next => {
+    mode = next;
+    document.getElementById('authLogin').classList.toggle('main', mode === 'login');
+    document.getElementById('authRegister').classList.toggle('main', mode === 'register');
+    submit.textContent = mode === 'login' ? 'Войти' : 'Создать аккаунт';
+    passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    message('');
+  };
+  document.getElementById('authLogin').onclick = () => setMode('login');
+  document.getElementById('authRegister').onclick = () => setMode('register');
+
+  const usernameEmail = nick => nick.trim().toLowerCase() + '@frozenbank.app';
+  const validNick = nick => /^[a-zA-Z0-9_]{3,20}$/.test(nick);
+
+  async function openBank(user) {
+    currentUser = user;
+    const { data, error } = await client.from('bank_accounts')
+      .select('data').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (data && data.data && data.data.rub && data.data.eur) {
+      s = data.data;
+    } else {
+      s = fresh();
+      const { error: insertError } = await client.from('bank_accounts')
+        .upsert({ user_id: user.id, data: s }, { onConflict: 'user_id' });
+      if (insertError) throw insertError;
+    }
+    flipped.rub = false; flipped.eur = false;
+    close(); fill(); render();
+    authBox.hidden = true;
+    main.hidden = false;
+    document.getElementById('authNick').value = user.user_metadata?.username || '';
+  }
+
+  // Cloud is the source of truth; localStorage is no longer used for account data.
+  save = function() {
+    render();
+    if (!currentUser) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      const snapshot = JSON.parse(JSON.stringify(s));
+      saving = saving.then(async () => {
+        const { error } = await client.from('bank_accounts')
+          .upsert({ user_id: currentUser.id, data: snapshot }, { onConflict: 'user_id' });
+        if (error) say('Не удалось сохранить в облако: ' + error.message, true);
+      }).catch(err => say('Ошибка сохранения: ' + err.message, true));
+    }, 350);
+  };
+
+  authForm.onsubmit = async event => {
+    event.preventDefault();
+    const nick = nickInput.value.trim();
+    const password = passwordInput.value;
+    if (!validNick(nick)) return message('Ник: 3–20 символов, латиница, цифры или _.', true);
+    if (password.length < 6) return message('Пароль должен быть не короче 6 символов.', true);
+    if (!client) return message('Сначала укажи настройки Supabase в HTML-файле.', true);
+    submit.disabled = true;
+    message(mode === 'login' ? 'Входим…' : 'Создаём аккаунт…');
+    try {
+      if (mode === 'register') {
+        const { data, error } = await client.auth.signUp({
+          email: usernameEmail(nick),
+          password,
+          options: { data: { username: nick } }
+        });
+        if (error) throw error;
+        if (!data.session) {
+          message('Регистрация создана. Отключи подтверждение email в Supabase Auth и попробуй войти.', true);
+          return;
+        }
+        await openBank(data.user);
+      } else {
+        const { data, error } = await client.auth.signInWithPassword({
+          email: usernameEmail(nick), password
+        });
+        if (error) throw error;
+        await openBank(data.user);
+      }
+    } catch (error) {
+      message(error.message || 'Не удалось выполнить вход.', true);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+
+  document.getElementById('logout').onclick = async () => {
+    clearTimeout(saveTimer);
+    await saving;
+    await client.auth.signOut();
+    currentUser = null;
+    main.hidden = true;
+    authBox.hidden = false;
+    passwordInput.value = '';
+    message('Ты вышел из аккаунта.');
+  };
+
+  async function start() {
+    if (SUPABASE_URL.startsWith('PASTE_') || SUPABASE_ANON_KEY.startsWith('PASTE_')) {
+      message('Вставь URL и anon/publishable key Supabase в начало этого скрипта.', true);
+      return;
+    }
+    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const { data: { session }, error } = await client.auth.getSession();
+    if (error) return message(error.message, true);
+    if (session) {
+      try { await openBank(session.user); }
+      catch (err) { message('Ошибка загрузки аккаунта: ' + err.message, true); }
+    }
+  }
+  setMode('login');
+  start();
+})();
+</script>
+
+</body></html>
