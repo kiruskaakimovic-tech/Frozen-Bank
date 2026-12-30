@@ -271,8 +271,8 @@ applyTheme();fill();render();
 <script>
 (() => {
   // Укажи URL и anon/publishable key своего проекта Supabase.
-  const SUPABASE_URL = 'PASTE_SUPABASE_PROJECT_URL';
-  const SUPABASE_ANON_KEY = 'PASTE_SUPABASE_PUBLISHABLE_OR_ANON_KEY';
+  const SUPABASE_URL = 'https://vxlpqzuknaulpnkaiwsy.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_FVgvmQzVHYHGxNSmyBTEkg_0yS7j-uu';
   const authBox = document.getElementById('auth');
   const main = document.querySelector('main');
   const authForm = document.getElementById('authForm');
