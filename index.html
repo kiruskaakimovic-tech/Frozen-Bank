@@ -297,7 +297,7 @@ applyTheme();fill();render();
   document.getElementById('authLogin').onclick = () => setMode('login');
   document.getElementById('authRegister').onclick = () => setMode('register');
 
-  const usernameEmail = nick => nick.trim().toLowerCase() + '@frozenbank.app';
+  const usernameEmail = nick => nick.trim().toLowerCase() + '@frozenbank.com';
   const validNick = nick => /^[a-zA-Z0-9_]{3,20}$/.test(nick);
 
   async function openBank(user) {
@@ -341,7 +341,7 @@ applyTheme();fill();render();
     const password = passwordInput.value;
     if (!validNick(nick)) return message('Ник: 3–20 символов, латиница, цифры или _.', true);
     if (password.length < 6) return message('Пароль должен быть не короче 6 символов.', true);
-    if (!client) return message('Сначала укажи настройки Supabase в HTML-файле.', true);
+    if (!client) return message('Не удалось загрузить Supabase. Проверь подключение к интернету и обнови страницу.', true);
     submit.disabled = true;
     message(mode === 'login' ? 'Входим…' : 'Создаём аккаунт…');
     try {
@@ -353,7 +353,7 @@ applyTheme();fill();render();
         });
         if (error) throw error;
         if (!data.session) {
-          message('Регистрация создана. Отключи подтверждение email в Supabase Auth и попробуй войти.', true);
+          message('Аккаунт создан, но Supabase ожидает подтверждение email. В Supabase открой Authentication → Sign In / Providers → Email и отключи Confirm email, затем войди снова.', true);
           return;
         }
         await openBank(data.user);
